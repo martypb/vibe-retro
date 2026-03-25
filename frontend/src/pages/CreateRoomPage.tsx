@@ -1,7 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { COLUMNS, type BoardColumn, type RoomSummary } from "@retro-board/shared";
-import { createRoom, listRooms } from "../api";
+import { createRoom, deleteRoom, listRooms } from "../api";
+import { getLastRetroTitle, saveLastRetroTitle } from "../storage";
 
 function buildDefaultRetroTitle(date = new Date()): string {
   const formattedDate = new Intl.DateTimeFormat("en-GB", {
@@ -10,7 +11,7 @@ function buildDefaultRetroTitle(date = new Date()): string {
     year: "numeric",
   }).format(date);
 
-  return `AI Service Eng Retro ${formattedDate}`;
+  return `Team Retro ${formattedDate}`;
 }
 
 function formatRoomDate(createdAt: string): string {
@@ -66,12 +67,13 @@ function RetroMiniChart({ room }: { room: RoomSummary }): JSX.Element {
 }
 
 export function CreateRoomPage(): JSX.Element {
-  const [title, setTitle] = useState(() => buildDefaultRetroTitle());
+  const [title, setTitle] = useState(() => getLastRetroTitle() || buildDefaultRetroTitle());
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [roomsError, setRoomsError] = useState<string | null>(null);
+  const [deletingRoomId, setDeletingRoomId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -105,12 +107,18 @@ export function CreateRoomPage(): JSX.Element {
     };
   }, []);
 
+  const loadRooms = async () => {
+    const nextRooms = await listRooms();
+    setRooms(nextRooms);
+  };
+
   const onCreateRoom = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
     setError(null);
 
     try {
+      saveLastRetroTitle(title);
       const room = await createRoom({ title });
       navigate(room.joinPath);
     } catch (err) {
@@ -120,9 +128,28 @@ export function CreateRoomPage(): JSX.Element {
     }
   };
 
+  const onDeleteRoom = async (room: RoomSummary) => {
+    const confirmed = window.confirm(`Delete "${room.title}"?`);
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingRoomId(room.roomId);
+    setRoomsError(null);
+
+    try {
+      await deleteRoom(room.roomId);
+      await loadRooms();
+    } catch (err) {
+      setRoomsError(err instanceof Error ? err.message : "Unable to delete retro");
+    } finally {
+      setDeletingRoomId(null);
+    }
+  };
+
   return (
     <main className="shell centered">
-      <h1>Arm Internal Retro - Vibecode Edition</h1>
+      <h1>Retro Board - Vibecode Edition</h1>
       <form onSubmit={onCreateRoom} className="form">
         <input
           id="retroTitle"
@@ -152,13 +179,28 @@ export function CreateRoomPage(): JSX.Element {
           <ul className="retro-list">
             {rooms.map((room) => (
               <li key={room.roomId}>
-                <Link to={room.joinPath}>
-                  <div className="retro-list-heading">
-                    <span className="retro-list-title">{room.title}</span>
+                <div className="retro-tile">
+                  <button
+                    type="button"
+                    className="retro-tile-delete"
+                    aria-label={`Delete ${room.title}`}
+                    disabled={deletingRoomId === room.roomId}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      void onDeleteRoom(room);
+                    }}
+                  >
+                    ×
+                  </button>
+                  <Link to={room.joinPath} className="retro-tile-link">
+                    <div className="retro-list-heading">
+                      <span className="retro-list-title">{room.title}</span>
+                    </div>
+                    <RetroMiniChart room={room} />
                     <span className="retro-list-date muted">{formatRoomDate(room.createdAt)}</span>
-                  </div>
-                  <RetroMiniChart room={room} />
-                </Link>
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

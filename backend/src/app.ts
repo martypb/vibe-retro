@@ -115,6 +115,17 @@ export function createApp(repo: Repository): express.Express {
     });
   });
 
+  app.delete("/api/rooms/:roomId", (req, res) => {
+    const roomId = req.params.roomId;
+    const deleted = repo.deleteRoom(roomId);
+    if (!deleted) {
+      roomNotFound(res);
+      return;
+    }
+
+    res.status(204).send();
+  });
+
   app.get("/api/rooms/:roomId", (req, res) => {
     const roomId = req.params.roomId;
     const room = repo.getRoom(roomId);

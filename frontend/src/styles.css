@@ -801,11 +801,17 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.retro-list a {
+.retro-tile {
+  position: relative;
+  display: grid;
+}
+
+.retro-tile-link {
   display: grid;
   gap: 0.55rem;
   min-height: 8.4rem;
   padding: 0.72rem 0.8rem 0.8rem;
+  align-content: start;
   border-radius: 0.66rem;
   background: var(--surface-soft);
   box-shadow: var(--shadow-soft), var(--shadow-inset);
@@ -814,10 +820,34 @@ textarea {
   text-decoration: none;
 }
 
+.retro-tile-delete {
+  position: absolute;
+  top: 0.42rem;
+  right: 0.42rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border-radius: 0.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-faint);
+  background: rgba(17, 25, 35, 0.78);
+  box-shadow: none;
+  z-index: 1;
+}
+
+.retro-tile-delete:hover:not(:disabled) {
+  color: var(--text);
+  background: rgba(44, 58, 77, 0.92);
+  transform: none;
+}
+
 .retro-list-heading {
   display: flex;
   align-items: start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.7rem;
 }
 
@@ -827,7 +857,8 @@ textarea {
 }
 
 .retro-list-date {
-  flex: 0 0 auto;
+  margin-top: auto;
+  justify-self: end;
   font-size: 0.78rem;
   font-weight: 500;
   text-align: right;
@@ -844,7 +875,7 @@ textarea {
   stroke-width: 1.5;
 }
 
-.retro-list a:hover {
+.retro-tile-link:hover {
   color: var(--accent-strong);
 }
 

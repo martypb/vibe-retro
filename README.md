@@ -1,4 +1,4 @@
-# Arm Internal Retro - Vibecode Edition
+# Retro Board - Vibecode Edition
 
 Lightweight retrospective board for a small engineering team.
 
@@ -42,11 +42,11 @@ The app is intentionally small and self-contained: React frontend, Express backe
 
 ## Project Layout
 
-- [`frontend`](/Users/marbut02/src/RetroBoard/frontend): React + Vite UI
-- [`backend`](/Users/marbut02/src/RetroBoard/backend): Express API, SSE realtime, SQLite repository layer
-- [`shared`](/Users/marbut02/src/RetroBoard/shared): shared types and constants
-- [`docs/reliability.md`](/Users/marbut02/src/RetroBoard/docs/reliability.md): release and test guidance
-- [`docs/deployment.md`](/Users/marbut02/src/RetroBoard/docs/deployment.md): deployment notes
+- `frontend`: React + Vite UI
+- `backend`: Express API, SSE realtime, SQLite repository layer
+- `shared`: shared types and constants
+- `docs/reliability.md`: release and test guidance
+- `docs/deployment.md`: deployment notes
 
 ## Requirements
 
@@ -172,16 +172,16 @@ That runs the app as a single service with SQLite persisted in a Docker volume.
 
 For more detail:
 
-- [`docs/deployment.md`](/Users/marbut02/src/RetroBoard/docs/deployment.md)
+- `docs/deployment.md`
 
 ## Notes
 
 - SQLite is the primary persistence layer
 - The app is intended for a small team and single-host deployment
-- The simplest recommended production setup is one internal Linux VM on the Arm network
+- The simplest recommended production setup is a Linux VM on your network
 
 ## Reliability Guidance
 
 Before using it in a live retro, see:
 
-- [`docs/reliability.md`](/Users/marbut02/src/RetroBoard/docs/reliability.md)
+- `docs/reliability.md`

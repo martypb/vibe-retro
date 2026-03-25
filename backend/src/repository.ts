@@ -69,6 +69,18 @@ export class Repository {
     return { roomId, title: normalizedTitle, voteLimit, createdAt };
   }
 
+  deleteRoom(roomId: string): boolean {
+    const deleteRoomTx = this.db.transaction(() => {
+      this.db.prepare("DELETE FROM votes WHERE room_id = ?").run(roomId);
+      this.db.prepare("DELETE FROM cards WHERE room_id = ?").run(roomId);
+      this.db.prepare("DELETE FROM participants WHERE room_id = ?").run(roomId);
+      return this.db.prepare("DELETE FROM rooms WHERE id = ?").run(roomId);
+    });
+
+    const result = deleteRoomTx();
+    return result.changes > 0;
+  }
+
   roomExists(roomId: string): boolean {
     const row = this.db
       .prepare("SELECT id FROM rooms WHERE id = ?")

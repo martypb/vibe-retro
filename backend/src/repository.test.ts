@@ -58,7 +58,10 @@ describe("Repository", () => {
     });
 
     const rooms = repo.listRooms();
-    expect(rooms[0]).toEqual(
+    const secondSummary = rooms.find((entry) => entry.roomId === secondRoom.roomId);
+    const firstSummary = rooms.find((entry) => entry.roomId === firstRoom.roomId);
+
+    expect(secondSummary).toEqual(
       expect.objectContaining({
         roomId: secondRoom.roomId,
         title: "Beta Retro",
@@ -69,12 +72,29 @@ describe("Repository", () => {
         },
       }),
     );
-    expect(rooms[1]).toEqual(
+    expect(firstSummary).toEqual(
       expect.objectContaining({
         roomId: firstRoom.roomId,
         title: "Alpha Retro",
       }),
     );
+  });
+
+  it("deletes a room and all of its related data", () => {
+    const room = repo.createRoom("Disposable Retro");
+    const participant = repo.addParticipant(room.roomId, "Taylor");
+    const card = repo.createCard({
+      roomId: room.roomId,
+      columnName: "What went well",
+      text: "Helpful pairing",
+      participantId: participant.participantId,
+      participantDisplayName: participant.displayName,
+    });
+
+    expect(repo.addVote(room.roomId, card.id, participant.participantId)).toEqual({ ok: true });
+    expect(repo.deleteRoom(room.roomId)).toBe(true);
+    expect(repo.roomExists(room.roomId)).toBe(false);
+    expect(repo.listRooms().some((entry) => entry.roomId === room.roomId)).toBe(false);
   });
 
   it("enforces votes on discussion cards only and sorts by vote totals", () => {

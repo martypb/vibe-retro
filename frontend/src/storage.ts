@@ -1,4 +1,5 @@
 const keyForRoom = (roomId: string) => `retroboard:participant:${roomId}`;
+const lastRetroTitleKey = "retroboard:last_retro_title";
 const profileCookieName = "retroboard_profile_name";
 
 function readCookie(name: string): string | null {
@@ -47,4 +48,17 @@ export function saveProfileName(displayName: string): void {
 
 export function getProfileName(): string {
   return readCookie(profileCookieName) ?? "";
+}
+
+export function saveLastRetroTitle(title: string): void {
+  const normalizedTitle = title.trim();
+  if (!normalizedTitle) {
+    return;
+  }
+
+  localStorage.setItem(lastRetroTitleKey, normalizedTitle);
+}
+
+export function getLastRetroTitle(): string {
+  return localStorage.getItem(lastRetroTitleKey) ?? "";
 }

@@ -45,6 +45,14 @@ export async function createRoom(payload: CreateRoomRequest): Promise<CreateRoom
   return parseResponse<CreateRoomResponse>(response);
 }
 
+export async function deleteRoom(roomId: string): Promise<void> {
+  const response = await fetch(`/api/rooms/${roomId}`, {
+    method: "DELETE",
+  });
+
+  return parseResponse<void>(response);
+}
+
 export async function getRoom(roomId: string): Promise<RoomDetails> {
   const response = await fetch(`/api/rooms/${roomId}`);
   return parseResponse<RoomDetails>(response);
