@@ -1,4 +1,4 @@
-# Arm Internal Retro - Vibecode Edition
+# Retro Board - Vibecode Edition
 
 Lightweight retrospective board for a small engineering team.
 
@@ -178,7 +178,7 @@ For more detail:
 
 - SQLite is the primary persistence layer
 - The app is intended for a small team and single-host deployment
-- The simplest recommended production setup is one internal Linux VM on the Arm network
+- The simplest recommended production setup is a Linux VM on your network
 
 ## Reliability Guidance
 
