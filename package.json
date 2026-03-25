@@ -1,0 +1,22 @@
+{
+  "name": "retro-board",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "predev": "npm run build --workspace shared",
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run start --workspace backend",
+    "build": "npm run build --workspace shared && npm run build --workspace backend && npm run build --workspace frontend",
+    "pretest:e2e": "npm run build",
+    "pretest": "npm run build --workspace shared",
+    "test": "npm run test --workspace backend && npm run test --workspace frontend",
+    "test:e2e": "npm run test:e2e --workspace frontend",
+    "prelint": "npm run build --workspace shared",
+    "lint": "npm run lint --workspace backend && npm run lint --workspace frontend"
+  }
+}

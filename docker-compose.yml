@@ -1,0 +1,18 @@
+services:
+  retroboard:
+    build:
+      context: .
+    image: retroboard:latest
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4000
+      DB_PATH: /data/retroboard.db
+      STATIC_DIR: /app/frontend/dist
+    volumes:
+      - retroboard-data:/data
+
+volumes:
+  retroboard-data:
